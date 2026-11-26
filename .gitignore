@@ -1,0 +1,10 @@
+# Python-generated files
+__pycache__/
+
+# Miscellaneous
+datasets/
+models/
+output/
+
+# virtualenv
+.venv/
