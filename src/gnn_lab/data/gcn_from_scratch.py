@@ -24,7 +24,7 @@ def load_random_graph(num_nodes: int, num_edges: int) -> Data:
 
 
 def load_enzymes_data() -> TUDataset:
-    """Load the ENZYMES dataset as a PyTorch Geometric Data object.
+    """Load the ENZYMES graph classification dataset.
 
     Returns:
         TUDataset: A PyTorch Geometric TUDataset object representing the ENZYMES dataset.
@@ -34,10 +34,10 @@ def load_enzymes_data() -> TUDataset:
 
 
 def load_cora_data() -> Planetoid:
-    """Load the Cora dataset as a PyTorch Geometric Data object.
+    """Load the Cora citation network node classification dataset.
 
     Returns:
-        TUDataset: A PyTorch Geometric TUDataset object representing the Cora dataset.
+        Planetoid: A PyTorch Geometric Planetoid dataset containing the single Cora graph.
     """
     dataset = Planetoid(root=str(DATASET_DIR / "Cora"), name="Cora")
     return dataset

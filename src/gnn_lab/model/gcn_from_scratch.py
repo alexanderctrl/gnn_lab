@@ -86,7 +86,11 @@ class GCN(nn.Module):
         in_channels (int): Number of input features.
         hidden_channels (int): Number of hidden features.
         num_classes (int): Number of classes for graph classification.
-        conv_type (str): Type of convolution layer to use ("graph" for GraphConv, otherwise GCNConv).
+        conv_type (str): Type of convolution layer to use: "gcn" for GCNConv or "graph"
+            for GraphConv.
+
+    Raises:
+        ValueError: If ``conv_type`` is not "gcn" or "graph".
     """
 
     def __init__(
@@ -121,3 +125,78 @@ class GCN(nn.Module):
         # 3. Apply the final classifier
         x = F.dropout(x, p=0.2, training=self.training)
         return self.classifier(x)
+
+
+class NodeGCNFromScratch(nn.Module):
+    """Two-layer GCN for node classification from scratch (Kipf & Welling, 2017).
+
+    Unlike the graph classification models, there is no pooling step: every node
+    gets its own prediction.
+
+    Args:
+        in_channels (int): Number of input features.
+        hidden_channels (int): Number of hidden features.
+        num_classes (int): Number of node classes.
+        dropout (float): Dropout probability applied to the input of each layer.
+    """
+
+    def __init__(
+        self,
+        in_channels: int,
+        hidden_channels: int,
+        num_classes: int,
+        dropout: float = 0.5,
+    ) -> None:
+        super().__init__()
+        self.conv1 = GCNLayer(in_channels, hidden_channels)
+        self.conv2 = GCNLayer(hidden_channels, num_classes)
+        self.dropout = dropout
+
+    def forward(self, x: torch.Tensor, edge_index: torch.Tensor) -> torch.Tensor:
+        x = F.dropout(x, p=self.dropout, training=self.training)
+        x = F.relu(self.conv1(x, edge_index))
+        x = F.dropout(x, p=self.dropout, training=self.training)
+        return self.conv2(x, edge_index)
+
+
+class NodeGCN(nn.Module):
+    """Two-layer GCN for node classification using PyTorch Geometric layers.
+
+    Args:
+        in_channels (int): Number of input features.
+        hidden_channels (int): Number of hidden features.
+        num_classes (int): Number of node classes.
+        conv_type (str): Type of convolution layer to use: "gcn" for GCNConv or "graph"
+            for GraphConv.
+        dropout (float): Dropout probability applied to the input of each layer.
+
+    Raises:
+        ValueError: If ``conv_type`` is not "gcn" or "graph".
+    """
+
+    def __init__(
+        self,
+        in_channels: int,
+        hidden_channels: int,
+        num_classes: int,
+        conv_type: str,
+        dropout: float = 0.5,
+    ) -> None:
+        super().__init__()
+
+        if conv_type == "gcn":
+            conv_layer = GCNConv
+        elif conv_type == "graph":
+            conv_layer = GraphConv
+        else:
+            raise ValueError(f"Unsupported conv_type: {conv_type}")
+
+        self.conv1 = conv_layer(in_channels, hidden_channels)
+        self.conv2 = conv_layer(hidden_channels, num_classes)
+        self.dropout = dropout
+
+    def forward(self, x: torch.Tensor, edge_index: torch.Tensor) -> torch.Tensor:
+        x = F.dropout(x, p=self.dropout, training=self.training)
+        x = F.relu(self.conv1(x, edge_index))
+        x = F.dropout(x, p=self.dropout, training=self.training)
+        return self.conv2(x, edge_index)

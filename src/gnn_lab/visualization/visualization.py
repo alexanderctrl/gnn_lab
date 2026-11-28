@@ -39,21 +39,31 @@ def plot_loss(losses: list[float]) -> Figure:
     return fig
 
 
-def plot_accuracy(train_accs: list[float], test_accs: list[float]) -> Figure:
-    """Return a figure showing the training and test accuracy over epochs.
+def plot_accuracy(
+    train_accs: list[float],
+    test_accs: list[float],
+    val_accs: list[float] | None = None,
+) -> Figure:
+    """Return a figure showing the training, (optional) validation and test accuracy over epochs.
 
     Args:
         train_accs (list[float]): A list of training accuracy values.
         test_accs (list[float]): A list of test accuracy values.
+        val_accs (list[float] | None): An optional list of validation accuracy values.
 
     Returns:
         Figure: A Matplotlib Figure object showing the accuracy.
     """
     fig, ax = plt.subplots()
     ax.plot(train_accs, label="Training Accuracy")
+    if val_accs is not None:
+        ax.plot(val_accs, label="Validation Accuracy")
     ax.plot(test_accs, label="Test Accuracy")
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Accuracy")
-    ax.set_title("Training and Test Accuracy Over Epochs")
+    title = (
+        "Training, Validation and Test" if val_accs is not None else "Training and Test"
+    )
+    ax.set_title(f"{title} Accuracy Over Epochs")
     ax.legend()
     return fig
